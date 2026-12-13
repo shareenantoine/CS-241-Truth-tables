@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 public class InclusionExclusion {
 
-    // Print required banner on line 1 using name, student ID 24770719, keyword, and live clock
+    // Print required banner on line 1 using name, ID 24770719, keyword, and live clock
     static void printBanner(String keyword) {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
@@ -76,13 +76,50 @@ public class InclusionExclusion {
         return total;
     }
 
+    // 3. Mistake version (with intentional sign bug: adds even-sized subsets instead of subtracting)
+    static long countInclusionExclusionProduct(long n, int[] divisors) {
+        int k = divisors.length;
+        int totalMasks = 1 << k;
+        long total = 0;
+
+        for (int mask = 1; mask < totalMasks; mask++) {
+            long prod = 1;
+            int subsetSize = 0;
+
+            for (int i = 0; i < k; i++) {
+                if ((mask & (1 << i)) != 0) {
+                    subsetSize++;
+                    prod *= divisors[i];
+                }
+            }
+
+            long term = n / prod;
+            if (subsetSize % 2 == 1) {
+                total += term;
+            } else {
+                total += term; // Intentional bug: should subtract (-=) even-sized subsets
+            }
+        }
+        return total;
+    }
+
+    static void runCase(String label, long n, int[] divisors) {
+        System.out.println("=== " + label + " ===");
+        System.out.println("N = " + n + ", divisors = " + Arrays.toString(divisors));
+        System.out.println("Brute force                 : " + countBruteForce(n, divisors));
+        System.out.println("Inclusion-exclusion (lcm)   : " + countInclusionExclusionLcm(n, divisors));
+        System.out.println("Inclusion-exclusion (product): " + countInclusionExclusionProduct(n, divisors));
+        System.out.println();
+    }
+
     public static void main(String[] args) {
         printBanner("CURRENT_KEYWORD");
 
-        long n = 1000;
-        int[] divisors = {2, 3, 5};
-        System.out.println("N = " + n + ", divisors = " + Arrays.toString(divisors));
-        System.out.println("Brute force               : " + countBruteForce(n, divisors));
-        System.out.println("Inclusion-exclusion (lcm) : " + countInclusionExclusionLcm(n, divisors));
+        runCase("Table Case 1", 1000, new int[] {2, 3, 5});
+
+        int d1 = 0;
+        int d2 = 7;
+        int d3 = 1;
+        runCase("Personal Test (ID 24770719)", 10000 + 719, new int[] {2 + d1, 3 + d2, 5 + d3});
     }
 }
