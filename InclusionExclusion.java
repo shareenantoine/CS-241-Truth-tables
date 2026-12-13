@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 public class InclusionExclusion {
 
-    // Print required banner on line 1 using name, ID 24770719, keyword, and live clock
+    // Print required banner on line 1 using name, student ID 24770719, keyword, and live clock
     static void printBanner(String keyword) {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
@@ -76,7 +76,7 @@ public class InclusionExclusion {
         return total;
     }
 
-    // 3. Mistake version (with intentional sign bug: adds even-sized subsets instead of subtracting)
+    // 3. Mistake version: inclusion-exclusion using subset product instead of lcm
     static long countInclusionExclusionProduct(long n, int[] divisors) {
         int k = divisors.length;
         int totalMasks = 1 << k;
@@ -97,7 +97,7 @@ public class InclusionExclusion {
             if (subsetSize % 2 == 1) {
                 total += term;
             } else {
-                total += term; // Intentional bug: should subtract (-=) even-sized subsets
+                total -= term;
             }
         }
         return total;
@@ -116,6 +116,9 @@ public class InclusionExclusion {
         printBanner("CURRENT_KEYWORD");
 
         runCase("Table Case 1", 1000, new int[] {2, 3, 5});
+        runCase("Table Case 2", 1000, new int[] {4, 6, 10});
+        runCase("Table Case 3", 1000000, new int[] {6, 10, 15});
+        runCase("Table Case 4", 500, new int[] {7, 11, 13, 17});
 
         int d1 = 0;
         int d2 = 7;
