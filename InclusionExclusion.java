@@ -1,0 +1,88 @@
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+
+public class InclusionExclusion {
+
+    // Print required banner on line 1 using name, student ID 24770719, keyword, and live clock
+    static void printBanner(String keyword) {
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
+    }
+
+    // Euclidean gcd helper reused from Problem 2
+    static long gcd(long a, long b) {
+        long x = a;
+        long y = b;
+        while (y != 0) {
+            long rem = x % y;
+            x = y;
+            y = rem;
+        }
+        return x;
+    }
+
+    // Divide before multiplying to keep intermediate values smaller
+    static long lcm(long a, long b) {
+        return (a / gcd(a, b)) * b;
+    }
+
+    // 1. Brute force: loop m from 1 to N and count if any d_i divides m
+    static long countBruteForce(long n, int[] divisors) {
+        long count = 0;
+        for (long m = 1; m <= n; m++) {
+            boolean divisible = false;
+            for (int i = 0; i < divisors.length; i++) {
+                if (m % divisors[i] == 0) {
+                    divisible = true;
+                    break;
+                }
+            }
+            if (divisible) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // 2. Inclusion-exclusion using lcm across all 2^k - 1 nonempty subsets
+    static long countInclusionExclusionLcm(long n, int[] divisors) {
+        int k = divisors.length;
+        int totalMasks = 1 << k;
+        long total = 0;
+
+        for (int mask = 1; mask < totalMasks; mask++) {
+            long currentLcm = 1;
+            int subsetSize = 0;
+
+            for (int i = 0; i < k; i++) {
+                if ((mask & (1 << i)) != 0) {
+                    subsetSize++;
+                    if (subsetSize == 1) {
+                        currentLcm = divisors[i];
+                    } else {
+                        currentLcm = lcm(currentLcm, divisors[i]);
+                    }
+                }
+            }
+
+            long term = n / currentLcm;
+            if (subsetSize % 2 == 1) {
+                total += term;
+            } else {
+                total -= term;
+            }
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        printBanner("CURRENT_KEYWORD");
+
+        long n = 1000;
+        int[] divisors = {2, 3, 5};
+        System.out.println("N = " + n + ", divisors = " + Arrays.toString(divisors));
+        System.out.println("Brute force               : " + countBruteForce(n, divisors));
+        System.out.println("Inclusion-exclusion (lcm) : " + countInclusionExclusionLcm(n, divisors));
+    }
+}
