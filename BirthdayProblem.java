@@ -4,13 +4,13 @@ import java.util.Random;
 
 public class BirthdayProblem {
 
-    // Print required banner on line 1 using name, ID 24770719, keyword, and live clock
+    // Print required banner on line 1 using name, student ID 24770719, keyword, and live clock
     static void printBanner(String keyword) {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
     }
 
-    // Exact probability of at least one shared birthday among n people (one factor at a time)
+    // 1. Exact probability of at least one shared birthday among n people (one factor at a time)
     static double exactProbability(int n) {
         if (n <= 1) {
             return 0.0;
@@ -25,7 +25,7 @@ public class BirthdayProblem {
         return 1.0 - noMatch;
     }
 
-    // Smallest group size n for which exact probability exceeds 0.5
+    // 2. Smallest group size n for which exact probability exceeds 0.5
     static int smallestNExceedingHalf() {
         int n = 1;
         while (exactProbability(n) <= 0.5) {
@@ -34,7 +34,7 @@ public class BirthdayProblem {
         return n;
     }
 
-    // Simulate T trials of n random birthdays in 0..364 using a fresh boolean[365] per trial
+    // 3. Simulate T trials of n random birthdays in 0..364 using a fresh boolean[365] per trial
     static double simulateProbability(int n, int trials, Random rng) {
         int matchTrials = 0;
         for (int t = 0; t < trials; t++) {
@@ -55,7 +55,7 @@ public class BirthdayProblem {
         return (double) matchTrials / trials;
     }
 
-    // Expected number of pairs sharing a birthday: C(n, 2) / 365
+    // 4. Expected number of pairs sharing a birthday: C(n, 2) / 365
     static double expectedSharedPairs(int n) {
         long pairs = (long) n * (n - 1) / 2;
         return (double) pairs / 365.0;
@@ -67,29 +67,39 @@ public class BirthdayProblem {
         int d = 719;
         Random rng = new Random(d);
 
+        System.out.println("=== 1. Exact Probability & Expected Shared Pairs ===");
         int[] tableNs = {10, 20, 23, 30};
         for (int i = 0; i < tableNs.length; i++) {
             int n = tableNs[i];
-            System.out.printf("n = %2d | exact = %.4f | expected pairs = %.4f%n",
-                    n, exactProbability(n), expectedSharedPairs(n));
+            System.out.printf("n = %2d | exact = %.4f | expected pairs = %d/365 (%.4f)%n",
+                    n, exactProbability(n), n * (n - 1) / 2, expectedSharedPairs(n));
         }
+        System.out.println();
 
         int thresholdN = smallestNExceedingHalf();
-        System.out.printf("Smallest n > 0.5: %d (exact = %.4f)%n%n",
-                thresholdN, exactProbability(thresholdN));
+        System.out.printf("=== 2. Smallest n > 0.5: n = %d (exact = %.4f, expected pairs = %d/365 = %.4f) ===%n%n",
+                thresholdN, exactProbability(thresholdN),
+                thresholdN * (thresholdN - 1) / 2, expectedSharedPairs(thresholdN));
 
+        System.out.println("=== 3. Simulations for n = 23 (seeded with D = " + d + ") ===");
         int[] trialCounts = {100, 1000, 10000};
         for (int i = 0; i < trialCounts.length; i++) {
             int t = trialCounts[i];
-            System.out.printf("n = 23, T = %5d | simulated = %.4f | exact = %.4f%n",
-                    t, simulateProbability(23, t, rng), exactProbability(23));
+            double sim = simulateProbability(23, t, rng);
+            System.out.printf("T = %5d | simulated = %.4f | exact = %.4f%n",
+                    t, sim, exactProbability(23));
         }
         System.out.println();
 
         int personalN = 15 + (d % 30);
         Random personalRng = new Random(d);
-        System.out.printf("Personal Test (n = %d): exact = %.4f | simulated (T = 10,000) = %.4f | expected pairs = %.4f%n",
-                personalN, exactProbability(personalN), simulateProbability(personalN, 10000, personalRng),
-                expectedSharedPairs(personalN));
+        double personalExact = exactProbability(personalN);
+        double personalSim = simulateProbability(personalN, 10000, personalRng);
+        System.out.println("=== Personal Test Case (ID 24770719, D = " + d + ") ===");
+        System.out.printf("n = 15 + (%d mod 30) = %d people%n", d, personalN);
+        System.out.printf("Exact probability     : %.4f%n", personalExact);
+        System.out.printf("Simulated (T = 10,000): %.4f%n", personalSim);
+        System.out.printf("Expected shared pairs : %d/365 = %.4f%n",
+                personalN * (personalN - 1) / 2, expectedSharedPairs(personalN));
     }
 }
