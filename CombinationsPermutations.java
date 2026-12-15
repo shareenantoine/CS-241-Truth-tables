@@ -11,7 +11,7 @@ public class CombinationsPermutations {
         System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
     }
 
-    // Factorial helper using BigInteger so 11! and larger fit cleanly
+    // Own factorial function using BigInteger so 11! and larger fit cleanly
     static BigInteger factorial(int m) {
         BigInteger res = BigInteger.ONE;
         for (int i = 2; i <= m; i++) {
@@ -29,7 +29,7 @@ public class CombinationsPermutations {
     }
 
     // Part (a): Generate all r-combinations of {1..n} in lexicographic order
-    static void generateCombinations(int n, int r, boolean printAll) {
+    static void generateCombinations(String label, int n, int r, boolean printAll) {
         int[] c = new int[r];
         for (int i = 0; i < r; i++) {
             c[i] = i + 1;
@@ -39,6 +39,7 @@ public class CombinationsPermutations {
         String first = Arrays.toString(c);
         String last = first;
 
+        System.out.println("--- " + label + " (n = " + n + ", r = " + r + ") ---");
         while (true) {
             count++;
             last = Arrays.toString(c);
@@ -46,6 +47,7 @@ public class CombinationsPermutations {
                 System.out.println("  " + last);
             }
 
+            // Find rightmost index i where c[i] can increase without exceeding n - r + i + 1
             int i = r - 1;
             while (i >= 0 && c[i] == n - r + i + 1) {
                 i--;
@@ -114,7 +116,7 @@ public class CombinationsPermutations {
     }
 
     // Part (b): Generate all distinct lexicographic arrangements of word
-    static void generateArrangements(String word, boolean printAll) {
+    static void generateArrangements(String label, String word, boolean printAll) {
         char[] arr = word.toCharArray();
         Arrays.sort(arr);
 
@@ -122,6 +124,7 @@ public class CombinationsPermutations {
         String first = new String(arr);
         String last = first;
 
+        System.out.println("--- " + label + " (" + word + ") ---");
         do {
             count++;
             last = new String(arr);
@@ -141,30 +144,19 @@ public class CombinationsPermutations {
         printBanner("CURRENT_KEYWORD");
 
         System.out.println("=== Part (a): Combinations ===");
-        System.out.println("Test n = 5, r = 3 (all listed):");
-        generateCombinations(5, 3, true);
-
-        System.out.println("Test n = 7, r = 3 (summary):");
-        generateCombinations(7, 3, false);
+        generateCombinations("Table Test 1", 5, 3, true);
+        generateCombinations("Table Test 2", 7, 3, false);
 
         int d1 = 0;
         int d2 = 7;
         int personalN = 6 + (d1 % 3);
         int personalR = 2 + (d2 % 3);
-        System.out.println("Personal Combinations (ID 24770719): n = " + personalN + ", r = " + personalR);
-        generateCombinations(personalN, personalR, false);
+        generateCombinations("Personal Test (ID 24770719)", personalN, personalR, false);
 
         System.out.println("=== Part (b): Arrangements ===");
-        System.out.println("Word: ABCD (all listed):");
-        generateArrangements("ABCD", true);
-
-        System.out.println("Word: BANANA (summary):");
-        generateArrangements("BANANA", false);
-
-        System.out.println("Word: MISSISSIPPI (summary):");
-        generateArrangements("MISSISSIPPI", false);
-
-        System.out.println("Personal Last Name (ANTOINE):");
-        generateArrangements("ANTOINE", false);
+        generateArrangements("Table Test 1", "ABCD", true);
+        generateArrangements("Table Test 2", "BANANA", false);
+        generateArrangements("Table Test 3", "MISSISSIPPI", false);
+        generateArrangements("Personal Last Name (ID 24770719)", "ANTOINE", false);
     }
 }
