@@ -155,6 +155,12 @@ public class AffineFunctionAnalyzer {
         analyzeCase("Test 3", 10, 7, 2);
         analyzeCase("Test 4", 9, 3, 0);
 
+        // Affine cipher reference n = 26 check
+        int phi26 = eulerPhi(26);
+        System.out.println("=== Affine Cipher Reference (n=26) ===");
+        System.out.println("Bijective a count    : " + countBijectiveMultipliers(26) + " (phi(26) = " + phi26 + ")");
+        System.out.println();
+
         // Personal test case (ID 24770719, D = 0719: d1=0, d3=1, d4=9)
         int d = 719;
         int d1 = 0;
