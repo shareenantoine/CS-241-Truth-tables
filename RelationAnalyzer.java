@@ -249,7 +249,7 @@ public class RelationAnalyzer {
                 }),
                 false);
 
-        // R2 (handwritten Warshall matrices W0..W4 required by Rule 5)
+        // R2 (handwritten Warshall matrices W0..W4 required for handwritten trace)
         analyzeRelation("R2",
                 Arrays.asList("1", "2", "3", "4"),
                 pairsFromArray(new String[][] {
@@ -283,4 +283,16 @@ public class RelationAnalyzer {
         int d1 = 0;
         int d2 = 7;
         int d3 = 1;
-        List<String> sPersonal = Arrays.asList("1", "2", "3", "4", "
+        List<String> sPersonal = Arrays.asList("1", "2", "3", "4", "5", "6");
+        List<String[]> pPersonal = new ArrayList<String[]>();
+        for (int i = 1; i <= 6; i++) {
+            for (int j = 1; j <= 6; j++) {
+                int expr = i * (d1 + 1) + j * (d2 + 1) + d3;
+                if (expr % 4 == 0) {
+                    pPersonal.add(new String[] {Integer.toString(i), Integer.toString(j)});
+                }
+            }
+        }
+        analyzeRelation("Personal Test (ID 24770719)", sPersonal, pPersonal, true);
+    }
+}
