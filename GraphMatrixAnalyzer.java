@@ -168,6 +168,7 @@ public class GraphMatrixAnalyzer {
     public static void main(String[] args) {
         printBanner("CURRENT_KEYWORD");
 
+        // G1 (5 vertices, simple graph)
         int[][] g1 = {
             {0, 1, 1, 0, 0},
             {1, 0, 1, 1, 0},
@@ -177,6 +178,7 @@ public class GraphMatrixAnalyzer {
         };
         analyzeGraph("G1", g1, true, 1, 1, 4, false);
 
+        // G2 (6 vertices, simple graph)
         int[][] g2 = {
             {0, 1, 0, 0, 0, 0},
             {1, 0, 1, 0, 0, 0},
@@ -187,6 +189,7 @@ public class GraphMatrixAnalyzer {
         };
         analyzeGraph("G2", g2, true, 1, 3, 2, false);
 
+        // K: Bridges of Konigsberg (4 vertices, parallel edges -> skip triangle count)
         int[][] kGraph = {
             {0, 2, 2, 1},
             {2, 0, 0, 1},
