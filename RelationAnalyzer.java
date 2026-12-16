@@ -201,10 +201,18 @@ public class RelationAnalyzer {
         boolean trans = isTransitive(m);
 
         List<String> props = new ArrayList<String>();
-        if (refl) props.add("reflexive");
-        if (sym) props.add("symmetric");
-        if (anti) props.add("antisymmetric");
-        if (trans) props.add("transitive");
+        if (refl) {
+            props.add("reflexive");
+        }
+        if (sym) {
+            props.add("symmetric");
+        }
+        if (anti) {
+            props.add("antisymmetric");
+        }
+        if (trans) {
+            props.add("transitive");
+        }
 
         int[][] w = warshallClosure(m);
         List<String> added = addedPairs(elements, m, w);
