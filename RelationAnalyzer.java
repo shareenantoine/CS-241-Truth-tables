@@ -101,6 +101,19 @@ public class RelationAnalyzer {
         return w;
     }
 
+    static List<String> formatPairsFromMatrix(List<String> elements, int[][] mat) {
+        List<String> list = new ArrayList<String>();
+        int n = elements.size();
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (mat[i][j] == 1) {
+                    list.add("(" + elements.get(i) + "," + elements.get(j) + ")");
+                }
+            }
+        }
+        return list;
+    }
+
     static List<String> addedPairs(List<String> elements, int[][] m, int[][] w) {
         List<String> added = new ArrayList<String>();
         int n = elements.size();
@@ -114,20 +127,105 @@ public class RelationAnalyzer {
         return added;
     }
 
-    static void inspectBasic(String label, List<String> elements, List<String[]> pairs) {
+    static void printEquivalenceClasses(List<String> elements, int[][] m) {
+        int n = elements.size();
+        boolean[] visited = new boolean[n];
+        List<String> classes = new ArrayList<String>();
+
+        for (int i = 0; i < n; i++) {
+            if (!visited[i]) {
+                List<String> eqClass = new ArrayList<String>();
+                for (int j = 0; j < n; j++) {
+                    if (m[i][j] == 1) {
+                        visited[j] = true;
+                        eqClass.add(elements.get(j));
+                    }
+                }
+                classes.add("{" + String.join(", ", eqClass) + "}");
+            }
+        }
+        System.out.println("Equivalence classes  : " + String.join(", ", classes));
+    }
+
+    static void printHasseDetails(List<String> elements, int[][] m) {
+        int n = elements.size();
+        List<String> hasseEdges = new ArrayList<String>();
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (i != j && m[i][j] == 1) {
+                    boolean hasMiddle = false;
+                    for (int z = 0; z < n; z++) {
+                        if (z != i && z != j && m[i][z] == 1 && m[z][j] == 1) {
+                            hasMiddle = true;
+                            break;
+                        }
+                    }
+                    if (!hasMiddle) {
+                        hasseEdges.add(elements.get(i) + "-" + elements.get(j));
+                    }
+                }
+            }
+        }
+
+        List<String> minimal = new ArrayList<String>();
+        List<String> maximal = new ArrayList<String>();
+        for (int i = 0; i < n; i++) {
+            boolean hasSmaller = false;
+            boolean hasLarger = false;
+            for (int other = 0; other < n; other++) {
+                if (other != i && m[other][i] == 1) {
+                    hasSmaller = true;
+                }
+                if (other != i && m[i][other] == 1) {
+                    hasLarger = true;
+                }
+            }
+            if (!hasSmaller) {
+                minimal.add(elements.get(i));
+            }
+            if (!hasLarger) {
+                maximal.add(elements.get(i));
+            }
+        }
+
+        System.out.println("Partial order Hasse  : " + String.join(", ", hasseEdges));
+        System.out.println("Minimal elements     : " + minimal + " | Maximal elements: " + maximal);
+    }
+
+    static void analyzeRelation(String label, List<String> elements, List<String[]> pairs, boolean showPairs) {
         int[][] m = buildMatrix(elements, pairs);
+        boolean refl = isReflexive(m);
+        boolean sym = isSymmetric(m);
+        boolean anti = isAntisymmetric(m);
+        boolean trans = isTransitive(m);
+
         List<String> props = new ArrayList<String>();
-        if (isReflexive(m)) props.add("reflexive");
-        if (isSymmetric(m)) props.add("symmetric");
-        if (isAntisymmetric(m)) props.add("antisymmetric");
-        if (isTransitive(m)) props.add("transitive");
+        if (refl) props.add("reflexive");
+        if (sym) props.add("symmetric");
+        if (anti) props.add("antisymmetric");
+        if (trans) props.add("transitive");
 
         int[][] w = warshallClosure(m);
         List<String> added = addedPairs(elements, m, w);
 
         System.out.println("=== " + label + " ===");
-        System.out.println("Properties   : " + String.join(", ", props));
-        System.out.println("Closure adds : " + (added.isEmpty() ? "nothing" : added));
+        System.out.println("Set S                : " + elements);
+        if (showPairs) {
+            System.out.println("Relation R           : " + formatPairsFromMatrix(elements, m));
+        }
+        System.out.println("Properties           : " + (props.isEmpty() ? "none" : String.join(", ", props)));
+        System.out.println("Closure adds         : " + (added.isEmpty() ? "nothing" : added));
+        if (showPairs) {
+            System.out.println("Transitive closure   : " + formatPairsFromMatrix(elements, w));
+        }
+
+        if (refl && sym && trans) {
+            printEquivalenceClasses(elements, m);
+        }
+        if (refl && anti && trans) {
+            printHasseDetails(elements, m);
+        }
         System.out.println();
     }
 
@@ -142,17 +240,47 @@ public class RelationAnalyzer {
     public static void main(String[] args) {
         printBanner("CURRENT_KEYWORD");
 
-        inspectBasic("R1",
+        // R1
+        analyzeRelation("R1",
                 Arrays.asList("1", "2", "3", "4"),
                 pairsFromArray(new String[][] {
                     {"1", "1"}, {"2", "2"}, {"3", "3"}, {"4", "4"},
                     {"1", "2"}, {"2", "1"}, {"3", "4"}, {"4", "3"}
-                }));
+                }),
+                false);
 
-        inspectBasic("R2",
+        // R2 (handwritten Warshall matrices W0..W4 required by Rule 5)
+        analyzeRelation("R2",
                 Arrays.asList("1", "2", "3", "4"),
                 pairsFromArray(new String[][] {
                     {"1", "2"}, {"2", "3"}, {"3", "4"}
-                }));
-    }
-}
+                }),
+                false);
+
+        // R3: x divides y on {1, 2, 3, 6, 12}
+        List<String> s3 = Arrays.asList("1", "2", "3", "6", "12");
+        List<String[]> p3 = new ArrayList<String[]>();
+        for (int i = 0; i < s3.size(); i++) {
+            for (int j = 0; j < s3.size(); j++) {
+                int x = Integer.parseInt(s3.get(i));
+                int y = Integer.parseInt(s3.get(j));
+                if (y % x == 0) {
+                    p3.add(new String[] {s3.get(i), s3.get(j)});
+                }
+            }
+        }
+        analyzeRelation("R3 (Divisibility)", s3, p3, false);
+
+        // R4
+        analyzeRelation("R4",
+                Arrays.asList("a", "b", "c", "d", "e"),
+                pairsFromArray(new String[][] {
+                    {"a", "b"}, {"b", "c"}, {"c", "a"}, {"d", "e"}
+                }),
+                false);
+
+        // Personal test case (ID 24770719, D = 0719): i*(d1+1) + j*(d2+1) + d3 divisible by 4
+        int d1 = 0;
+        int d2 = 7;
+        int d3 = 1;
+        List<String> sPersonal = Arrays.asList("1", "2", "3", "4", "
