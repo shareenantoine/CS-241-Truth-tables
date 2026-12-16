@@ -1,5 +1,7 @@
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GraphMatrixAnalyzer {
 
@@ -63,7 +65,68 @@ public class GraphMatrixAnalyzer {
         return trace / 6;
     }
 
-    static void inspectGraphCore(String label, int[][] a, boolean isSimple, int walkI, int walkJ, int walkLength) {
+    // Check connectivity by placing 1s on diagonal of A and running Warshall's algorithm
+    static boolean isConnectedWarshall(int[][] a) {
+        int n = a.length;
+        int[][] reach = new int[n][n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                reach[i][j] = (i == j || a[i][j] > 0) ? 1 : 0;
+            }
+        }
+        for (int k = 0; k < n; k++) {
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    if (reach[i][k] == 1 && reach[k][j] == 1) {
+                        reach[i][j] = 1;
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (reach[i][j] == 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // Euler status from odd-degree vertex count (assuming connected)
+    static String eulerStatus(int[] degrees) {
+        List<Integer> oddVertices = new ArrayList<Integer>();
+        for (int i = 0; i < degrees.length; i++) {
+            if (degrees[i] % 2 != 0) {
+                oddVertices.add(i + 1);
+            }
+        }
+        if (oddVertices.size() == 0) {
+            return "Euler circuit (0 odd-degree vertices)";
+        }
+        if (oddVertices.size() == 2) {
+            return "Euler path but no circuit (odd-degree vertices: "
+                    + oddVertices.get(0) + " and " + oddVertices.get(1) + ")";
+        }
+        return "Neither Euler circuit nor Euler path (" + oddVertices.size() + " odd-degree vertices)";
+    }
+
+    static void printMatrix(String title, int[][] m) {
+        System.out.println(title + ":");
+        for (int i = 0; i < m.length; i++) {
+            StringBuilder row = new StringBuilder("  ");
+            for (int j = 0; j < m[i].length; j++) {
+                if (j > 0) {
+                    row.append(" ");
+                }
+                row.append(m[i][j]);
+            }
+            System.out.println(row.toString());
+        }
+    }
+
+    static void analyzeGraph(String label, int[][] a, boolean isSimple,
+                             int walkI, int walkJ, int walkLength, boolean printMatrices) {
         int n = a.length;
         int[] deg = vertexDegrees(a);
         int[][] a2 = multiplyMatrices(a, a);
@@ -71,7 +134,11 @@ public class GraphMatrixAnalyzer {
         int[][] ak = (walkLength == 1) ? a : (walkLength == 2) ? a2 : (walkLength == 3) ? a3 : matrixPower(a, walkLength);
 
         System.out.println("=== " + label + " (n=" + n + ") ===");
-        StringBuilder degLine = new StringBuilder("Degrees   : ");
+        if (printMatrices) {
+            printMatrix("Adjacency matrix A", a);
+        }
+
+        StringBuilder degLine = new StringBuilder("Degrees              : ");
         for (int i = 0; i < n; i++) {
             if (i > 0) {
                 degLine.append(", ");
@@ -80,12 +147,21 @@ public class GraphMatrixAnalyzer {
         }
         System.out.println(degLine.toString());
 
-        if (isSimple) {
-            System.out.println("Triangles : " + countTrianglesSimple(a3));
-        } else {
-            System.out.println("Triangles : skipped (multigraph / parallel edges)");
+        if (printMatrices) {
+            printMatrix("A^2", a2);
+            printMatrix("A^3", a3);
         }
-        System.out.println("Walks len " + walkLength + " (" + walkI + " -> " + walkJ + "): " + ak[walkI - 1][walkJ - 1]);
+
+        if (isSimple) {
+            System.out.println("Triangles            : " + countTrianglesSimple(a3));
+        } else {
+            System.out.println("Triangles            : skipped (multigraph / parallel edges)");
+        }
+
+        System.out.println("Walks length " + walkLength + " (" + walkI + " -> " + walkJ + "): "
+                + ak[walkI - 1][walkJ - 1]);
+        System.out.println("Connected            : " + (isConnectedWarshall(a) ? "yes" : "no"));
+        System.out.println("Euler classification : " + eulerStatus(deg));
         System.out.println();
     }
 
@@ -99,7 +175,7 @@ public class GraphMatrixAnalyzer {
             {0, 1, 1, 0, 1},
             {0, 0, 1, 1, 0}
         };
-        inspectGraphCore("G1", g1, true, 1, 1, 4);
+        analyzeGraph("G1", g1, true, 1, 1, 4, false);
 
         int[][] g2 = {
             {0, 1, 0, 0, 0, 0},
@@ -109,7 +185,7 @@ public class GraphMatrixAnalyzer {
             {0, 0, 0, 1, 0, 1},
             {0, 0, 0, 1, 1, 0}
         };
-        inspectGraphCore("G2", g2, true, 1, 3, 2);
+        analyzeGraph("G2", g2, true, 1, 3, 2, false);
 
         int[][] kGraph = {
             {0, 2, 2, 1},
@@ -117,6 +193,19 @@ public class GraphMatrixAnalyzer {
             {2, 0, 0, 1},
             {1, 1, 1, 0}
         };
-        inspectGraphCore("K (Konigsberg)", kGraph, false, 1, 4, 2);
+        analyzeGraph("K (Konigsberg)", kGraph, false, 1, 4, 2, false);
+
+        // Personal test case (ID 24770719, D = 719): edge between i != j iff (i*j + D) % 3 != 0
+        int d = 719;
+        int nPersonal = 6;
+        int[][] personalA = new int[nPersonal][nPersonal];
+        for (int i = 1; i <= nPersonal; i++) {
+            for (int j = 1; j <= nPersonal; j++) {
+                if (i != j && ((i * j + d) % 3 != 0)) {
+                    personalA[i - 1][j - 1] = 1;
+                }
+            }
+        }
+        analyzeGraph("Personal Test (ID 24770719)", personalA, true, 3, 6, 3, true);
     }
 }
